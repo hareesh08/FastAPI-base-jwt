@@ -11,3 +11,7 @@ class TokenPayload(BaseModel):
     sub: str | None = None
     exp: int | None = None
     type: str | None = None
+
+
+class RefreshTokenRequest(BaseModel):
+    refresh_token: str

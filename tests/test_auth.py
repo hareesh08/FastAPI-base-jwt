@@ -102,9 +102,28 @@ async def test_refresh_token(client: AsyncClient, test_user):
     refresh_token = login_resp.json()["refresh_token"]
     response = await client.post(
         "/api/v1/auth/refresh",
-        params={"refresh_token": refresh_token},
+        json={"refresh_token": refresh_token},
     )
     assert response.status_code == 200
     data = response.json()
     assert "access_token" in data
     assert "refresh_token" in data
+    assert data["refresh_token"] != refresh_token
+
+
+@pytest.mark.asyncio
+async def test_refresh_token_reuse_blocked(client: AsyncClient, test_user):
+    login_resp = await client.post(
+        "/api/v1/auth/login",
+        data={"username": "test@example.com", "password": "Test1234"},
+    )
+    refresh_token = login_resp.json()["refresh_token"]
+    await client.post(
+        "/api/v1/auth/refresh",
+        json={"refresh_token": refresh_token},
+    )
+    response = await client.post(
+        "/api/v1/auth/refresh",
+        json={"refresh_token": refresh_token},
+    )
+    assert response.status_code == 401

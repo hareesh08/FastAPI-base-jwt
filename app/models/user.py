@@ -22,3 +22,6 @@ class User(Base, TimestampMixin):
     full_name: Mapped[str | None] = mapped_column(String(100), nullable=True)
     is_active: Mapped[bool] = mapped_column(default=True, nullable=False)
     is_superuser: Mapped[bool] = mapped_column(default=False, nullable=False)
+    refresh_token_hash: Mapped[str | None] = mapped_column(
+        String(255), nullable=True
+    )
